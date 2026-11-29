@@ -177,5 +177,17 @@ Ninguno de los modelos evaluados fue capaz de explicar una proporción significa
 | XGBoost   | 0.201 | 0.036| 22.695 |
 | SVR   | 0.121 | 0.033| 22.736 |
 
-Se realizó una hiperparametrización de los modelos para intentar mejorar las métricas anteriores, con los siguientes resultados:
+Tras la optimización de hiperparámetros, observamos que los cuatro modelos convergen hacia resultados muy similares. Las diferencias entre ellos son pequeñas y ninguno consigue explicar de forma satisfactoria la variabilidad de la variable objetivo. Los valores de R² cercanos a cero indican que la información disponible en el conjunto de datos apenas permite predecir con precisión los meses de supervivencia de los pacientes.
 
+| Modelo    | MAE| MAPE (%) | RMSE  | R²    | RMSE CV    |
+| ---   | ---   | ---   | ---   | ---   | ---   |
+| Random Forest | 18,427    | 54,06 | 22,423	| 0,059	| 22,577    |
+| Gradient Boosting	| 18,435	| 54,13	| 22,467	| 0,056	| 22,582    |
+| XGBoost	| 18,404	| 53,92	| 22,417	| 0,060	| 22,580    |
+| SVR	| 18,546	| 55,70	| 22,686	| 0,037	| 22,674    |
+
+La comparación de los modelos optimizados muestra que XGBoost obtuvo los mejores resultados en todas las métricas principales, aunque las diferencias respecto a Random Forest y Gradient Boosting fueron reducidas. En particular, presentó el menor error medio absoluto (MAE = 18,404 meses), el menor error porcentual (MAPE = 53,92%), el menor RMSE (22,417 meses) y el mayor coeficiente de determinación (R² = 0,060). Por este motivo, se seleccionó como modelo final del estudio.
+
+Un aspecto interesante es que, antes de la hiperparametrización, algunos modelos como Random Forest parecían obtener resultados mucho mejores. Sin embargo, esos resultados estaban asociados a un importante sobreajuste. Al aplicar validación cruzada y restringir la complejidad de los modelos mediante hiperparámetros más adecuados, el rendimiento se reduce considerablemente, revelando una estimación mucho más realista de su capacidad predictiva.
+
+Los resultados muestran que la limitación principal no parece encontrarse en el algoritmo utilizado, sino en la capacidad predictiva de las variables disponibles. La similitud observada entre todos los modelos optimizados sugiere que la información contenida en el conjunto de datos resulta insuficiente para predecir con precisión los meses de supervivencia de los pacientes.
