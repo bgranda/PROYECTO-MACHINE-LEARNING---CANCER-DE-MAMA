@@ -2,6 +2,26 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 import pickle
+from pathlib import Path
+
+BASE_DIR = Path(
+    r"C:\Users\bgran\PROYECTO-MACHINE-LEARNING---CANCER-DE-MAMA"
+)
+
+RUTA_MODELO = (
+    BASE_DIR /
+    "04 models" /
+    "02 hyperparametrized" /
+    "xgboost_hyperparametrized.pkl"
+)
+
+RUTA_RESULTADOS = (
+    BASE_DIR /
+    "04 models" /
+    "03 results" /
+    "comparativa_modelos.csv"
+)
+
 
 # Creamos la página
 
@@ -30,8 +50,24 @@ if menu == "Inicio":
     st.title("Predicción de supervivencia en cáncer de mama")
 
     st.write("""
-    Aplicación desarrollada para el Trabajo Fin de Grado
-    utilizando técnicas de Machine Learning.
+    Aplicación desarrollada para un proyecto académico
+    utilizando técnicas de Machine Learning para la
+    predicción de la supervivencia en pacientes con
+    cáncer de mama.
+    """)
+
+    st.markdown("""
+    ### Objetivo del proyecto
+
+    Analizar la capacidad de diferentes algoritmos de Machine Learning
+    para predecir los meses de supervivencia de pacientes con cáncer
+    de mama a partir de variables clínicas y tumorales.
+
+    ### Modelo seleccionado
+
+    Tras comparar distintos enfoques, el modelo seleccionado fue
+    XGBoost hiperparametrizado, al obtener los mejores resultados
+    globales en las métricas de evaluación.
     """)
 
     st.subheader("Modelo seleccionado")
@@ -44,7 +80,7 @@ elif menu == "Comparación de modelos":
 
     st.title("Comparación de Modelos")
 
-    df = pd.read_csv("../04 models/03 results/comparativa_modelos.csv")
+    df = pd.read_csv(RUTA_RESULTADOS)
 
     st.dataframe(df)
 
@@ -66,10 +102,7 @@ elif menu == "Predicción":
 
     st.title("Predicción de meses de supervivencia")
 
-    with open(
-        "../04 models/02 hyperparametrized/xgboost_hyperparametrized.pkl",
-        "rb"
-    ) as f:
+    with open(RUTA_MODELO,"rb") as f:
 
         modelo = pickle.load(f)
 
