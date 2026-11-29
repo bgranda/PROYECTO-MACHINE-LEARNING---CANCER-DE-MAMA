@@ -22,6 +22,7 @@ Clasificaciones para describir el estado de la enfermedad de cáncer de mama:
 
 6) Regional Node Examined and Regional Node Positive, indican cuántos gánglios linfáticos regionales fueron examinados y cuántos de ellos dieron positivo.
 
+---
 
 Relaciones entre variables:
 
@@ -63,7 +64,7 @@ El mejor pronóstico es cuanto más localizado esté el tumor.
 
 # 2) FUENTES DE DATOS
 
-El dataset, 'Breast_Cancer.csv' proviente de Kaggle del siguiente autor: Reihaneh Namdari, quien cogió los datos de la web: SEER Program of the NCI.
+El dataset, `Breast_Cancer.csv` proviente de Kaggle del autor: Reihaneh Namdari, quien cogió los datos de la web: SEER Program of the NCI.
 
 El autor menciona que son datos de pacientes de cáncer de mama con carcinoma ductal infiltrante y carcinoma lobulillar infiltrante diagnósticadas entre 2006 y 2010.
 
@@ -75,22 +76,72 @@ El autor menciona que son datos de pacientes de cáncer de mama con carcinoma du
 
 # 3) LIMPIEZA DE DATOS
 
-Tenemos un dataset con un tamaño de 4024 x 16, que no tiene valores perdidos.
+Tenemos un dataset con un tamaño de 4024 filas y 16 columnas.
 
-Los datos parecen que están limpios ya que no tienen valores perdidos.
+Los datos no tienen valores perdidos.
 
-Son datos clínicos son anonimizados, por lo que se pueden tener valores repetidos y pertenecer a pacientes distintos, por lo que no se podrían eliminar los datos repetidos.
+Se visualiza un error tipográfico en el nombre de una columna `Reginol Node Positive` y se corrige `Regional Node Positive`.
+
+Se eliminan los espacios que hay en los nombres de las columnas, y en la variable `Marital Status`.
+
+Se visualiza que en los valores de `Grade`, el valor ' anaplastic; Grade IV' corresponde por definición a grado 4, y se procede a cambiarlo.
+
+En el dataset solo se encuentra una fila repetida.
+
+Al ser datos clínicos anonimizados, dos pacientes diferentes pueden coincidir en el tamaño de tumor y su clasificación. Por tanto, procedemos a mantener todos los datos.
 
 # 4) EL PROBLEMA
 
-Queremos predecir la supervivencia en meses de las pacientes con cancer de mama con carcinoma ductal infiltrante y lobulillar infiltrante a partir del dataset anterior. Este problema es un problema de Regresión Lineal de Machine Learning. Tenemos que estudiar la correlación de todas las variables categóricas y numéricas con la supervivencia en meses, y también si tenemos variables que estén muy relacionadas entre ellas y nos den la misma información.
+Queremos predecir la supervivencia en meses de las pacientes con cancer de mama con carcinoma ductal infiltrante y lobulillar infiltrante a partir del dataset anterior. Este problema es un problema de Regresión Lineal de Machine Learning, en el cual tenemos que estudiar la correlación de todas las variables categóricas y numéricas con la supervivencia en meses, y también si tenemos variables que estén muy relacionadas entre ellas y nos den la misma información.
 
-# 5) DIVIDIR EN TRAIN Y TEST
+# 5) VARIABLE OBJETIVO
 
-Como ya hemos dicho en el apartado anterior, nuestro target es 'Survival Months'.
+Nuestra variable objetivo es `Survival Months`. La variable `Status` (si la paciente está viva o no) está muy relacionada con la variable objetivo y además no se puede saber en el momento del diagnóstico. Por consiguiente, vamos a eliminar la variable `Status` para evitar una fuga de información.
 
-Ahora vamos a dividir nuestros datos en Train y Test, para que todos los aprendizajes de nuestro modelo solo se hagan sobre los datos de Train. Nos quedamos con el 80% de los datos para aprender y un 20% de los datos para comprobar el aprendizaje.
+Después de eliminar esta variable, tendremos como limitación en nuestros datos que no se distinguirá entre las siguientes situaciones:
+- Supervivencia real(pacientes fallecidas).
+- Tiempo de seguimiento de la paciente (pacientes siguen vivas).
 
-# 6) EDA
+Después de definir nuestra variable objetivo, procedemos a dividir los datos para Entrenamiento y para Evaluación, en una proporción de 80/20, quedándonos 3219 pacientes para el entrenamiento y 805 pacientes para la evaluación.
 
-Ahora vamos a realizar una análisis exploratorio de datos, pero únicamente lo haremos sobre los datos de train, para evitar el data leakage.
+# 6) ANÁLISIS EXPLORATORIO DE LOS DATOS
+
+El análisis exploratorio de los datos sólo se realizará sobre los datos de Entrenamiento para evitar el 'data leakage' o 'fuga de datos'.
+
+## 6.1) ANÁLISIS EXPLORATORIO DE LA VARIABLE OBJETIVO
+
+El análisis de la variable objetivo, `Survival Months`, muestra que la mayoría de las pacientes presenta tiempos de supervivencia relativamente elevados, situándose la mitad de los casos entre 56 y 89 meses, con una supervivencia típica cercana a los 73 meses. Aunque existe cierta variabilidad entre pacientes, la dispersión observada puede considerarse moderada.
+
+La distribución de la variable no sigue una distribución normal y presenta una ligera concentración de casos en valores de supervivencia medios y altos, junto con un pequeño grupo de pacientes con supervivencias considerablemente más bajas. Asimismo, se identificaron algunos valores extremos correspondientes a supervivencias muy cortas; sin embargo, dado que resultan clínicamente plausibles y no parecen deberse a errores de registro, se decidió conservarlos para el análisis.
+
+También se observó una acumulación de pacientes en el valor máximo registrado de supervivencia, lo que probablemente está relacionado con el periodo de seguimiento establecido en el estudio y no con un límite biológico real.
+
+Finalmente, se evaluaron distintas transformaciones sobre la variable objetivo con el fin de mejorar su distribución. No obstante, los resultados obtenidos mostraron que las mejoras eran escasas o incluso contraproducentes, por lo que se optó por mantener la variable en su escala original. Esta decisión permite conservar una interpretación directa de los resultados en meses de supervivencia, facilitando la comprensión y aplicación práctica del modelo.
+
+## 6.2) ANÁLISIS EXPLORATORIO DE LAS VARIABLES PREDICTORAS
+
+El análisis de las variables predictoras muestra que las pacientes incluidas en el estudio tienen edades comprendidas entre los 30 y los 69 años. Asimismo, se identificaron algunos valores extremos en variables como el tamaño tumoral o el número de ganglios afectados. No obstante, estos casos representan situaciones clínicas reales asociadas a pacientes con mayor gravedad, por lo que decidimos conservarlos en el conjunto de datos.
+
+En general, observamos que ninguna variable individual presenta una relación fuerte con los meses de supervivencia. Aunque existe una ligera tendencia a que las pacientes con tumores de mayor tamaño o con un mayor número de ganglios afectados presenten supervivencias más bajas, estas diferencias son pequeñas y muestran una gran variabilidad entre pacientes.
+
+Del mismo modo, variables clínicas relevantes como el estadio del cáncer, el grado tumoral o el estado de los receptores hormonales muestran cierta relación con la supervivencia, pero su capacidad explicativa de forma individual es limitada. Esto indica que ninguna característica, por sí sola, permite predecir con precisión cuánto tiempo sobrevivirá una paciente.
+
+También comprobamos que algunas variables proporcionan información muy similar entre sí, especialmente aquellas relacionadas con la clasificación y el estadiaje del tumor. En particular, las variables `Grade` y `Differentiate` resultaron equivalentes, por lo que decidimos eliminar `Differentiate` y conservar `Grade`, al ser más sencilla de utilizar e interpretar.
+
+En conjunto, los resultados sugieren que la supervivencia de las pacientes depende de la combinación de múltiples factores y no de una única característica clínica. Por ello, será necesario emplear modelos que analicen simultáneamente distintas variables para capturar mejor los patrones presentes en los datos y mejorar la capacidad predictiva del modelo.
+
+# 7) FEATURE ENGINEERING
+
+El feature engineering de la variable objetivo, `Survival Months`, se realizó durante el análisis exploratorio de datos, concluyendo que ninguna transformación daba una mejora significativa para que alcanzase una distribución normal. Por lo que se mantiene igual.
+
+Durante la fase de Feature Engineering adaptamos varias variables para que pudieran ser interpretadas de forma más eficiente por los algoritmos de aprendizaje automático. En concreto, transformamos las variables binarias relacionadas con los receptores hormonales en valores numéricos y convertimos las variables ordinales asociadas al estadio y grado tumoral en escalas numéricas que respetan el orden clínico existente entre sus categorías.
+
+Asimismo, las variables categóricas nominales, como la raza o el estado civil, se codificaron mediante variables indicadoras (dummy variables), lo que permitió incorporarlas al proceso de modelado sin introducir relaciones artificiales entre categorías.
+
+Como parte del proceso de generación de nuevas características, creamos la variable Node Ratio, definida como la proporción entre ganglios afectados y ganglios examinados. Esta variable resume en una única medida el grado de afectación ganglionar y proporciona una información clínica más completa que considerar ambas variables por separado.
+
+Los resultados mostraron que Node Ratio capturaba información relevante para la predicción de la supervivencia, situándose entre las variables más importantes del modelo. Además, comprobamos que su incorporación no generaba problemas de colinealidad con el resto de variables, por lo que decidimos conservarla en el conjunto de datos final.
+
+En conjunto, las transformaciones realizadas permitieron mejorar la representación de la información clínica disponible y generar una nueva variable con capacidad predictiva adicional, manteniendo al mismo tiempo una estructura de datos adecuada para la construcción de los modelos de aprendizaje automático.
+
+# 8) ENTRENAMIENTO Y EVALUACIÓN CON MODELOS
