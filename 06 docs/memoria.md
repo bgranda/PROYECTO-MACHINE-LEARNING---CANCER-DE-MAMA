@@ -144,4 +144,38 @@ Los resultados mostraron que Node Ratio capturaba información relevante para la
 
 En conjunto, las transformaciones realizadas permitieron mejorar la representación de la información clínica disponible y generar una nueva variable con capacidad predictiva adicional, manteniendo al mismo tiempo una estructura de datos adecuada para la construcción de los modelos de aprendizaje automático.
 
-# 8) ENTRENAMIENTO Y EVALUACIÓN CON MODELOS
+# 8) SELECCIÓN DE MODELOS Y MÉTRICAS
+
+Al tener un problema de regresión seleccionamos los siguientes modelos para su análisis: Regresión Lineal, Random Forest Regressor, Gradient Boosting Regressor, XGBoost Regressor, SVR y como modelo no supervisado: PCA + K-Means.
+
+- Basal: Regresión lineal -> Es un modelo sencillo, que me permite evaluar el efecto de cada variable fácilmente y sirve para justificar el uso de modelos más complejos.
+- Random Forest Regressor -> Captura relaciones no lineales de las variables con la variable objetivo, es robusto frente al ruido, y permite obtener importancia de variables.
+- Gradient Boosting Regressor -> Corrige progresivamente los errores de árboles anteriores, suele ofrecer mejor rendimiento que un único árbol y maneja interacciones complejas.
+- XGBoost Regressor -> Es uno de los algoritmos más utilizados en datos estructurados, incorpora regularización para reducir el sobreajuste y puede capturar patrones complejos relacionados con la supervivencia de los pacientes.
+- Support Vector Regressor (SVR) -> es una metodología distinta a las anteriores, que permite modelar relaciones no lineales mediante funciones kernel, aporta diversidad a la compartiva.
+- K-Means -> se puede usar para usar grupos de pacientes con características similares.
+
+Las métricas que hemos usado para evaluar los modelos anteriores son: 
+- Error Absoluto Medio (MAE): nos dice el promedio de meses que se equivoca al estimar la supervivencia de un paciente.
+- Error Cuadrático Medio (MSE): detecta si el modelo comete errores muy graves aunque la media parezca aceptable.
+- Raíz del Error Cuadrático Medio (RMSE): es la raíz cuadrada del error cuadrático medio. El MAE trata todos los errores por igual. Sin embargo, RMSE penaliza mucho los errores grandes.
+- Error Porcentual Absoluto Medio (MAPE): mide el error relativo en porcentaje. Permite comparar modelos independientemente de las unidades.
+- Coeficiente de Determinación (R2 Score): Mide qué proporción de la variabilidad de la supervivencia puede explicar el modelo (R2 = 1: prediccion perfecta; R2 = 0: el modelo no mejora la simple media de supervivencia; R2 < 0: el modelo es peor que predecir siempre la media).
+
+El modelo PCA + K-Means -> me permite escalar variables, reducir la dimensionalidad, hacer K-Means sobre los componentes principales y visualizar los clusters en 2D.
+
+# 9) ENTRENAMIENTO Y EVALUACIÓN DE LOS MODELOS
+
+Ninguno de los modelos evaluados fue capaz de explicar una proporción significativa de la variabilidad de la variable objetivo `Survival Months`. El mejor resultado se obtuvo con la regresión lineal y el Random Forest regularizado, alcanzando un R2 próximo a 0.06 sobre el conjunto de prueba. Estos resultados sugieren que las variables disponibles contienen información insuficiente para predecir con precisión el tiempo de supervivencia de las pacientes mediante técnicas de aprendizaje supervisado.
+
+|Modelo | R² Train  | R² Test   | RMSE Test |
+| ---   | ---   | ---   | ---   |
+| Regresión Lineal  | 0.037 | 0.060 |22.417 |
+|Random Forest  | 0.849 | -0.009    | 23.217    |
+| Random Forest Regularizado    | 0.076 | 0.060 | 22.413    |
+| Gradient Boosting | 0.156 |0.058  | 22.441    |
+| XGBoost   | 0.201 | 0.036| 22.695 |
+| SVR   | 0.121 | 0.033| 22.736 |
+
+Se realizó una hiperparametrización de los modelos para intentar mejorar las métricas anteriores, con los siguientes resultados:
+
