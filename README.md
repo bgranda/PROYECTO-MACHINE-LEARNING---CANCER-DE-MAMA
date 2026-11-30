@@ -191,7 +191,7 @@ La aplicación tiene un carácter educativo y demostrativo, y no debe utilizarse
 
 - Lenguaje y entorno: Python, Jupyter Notebook y Visual Studio Code
 - Tratamiento de datos: pandas, NumPy y OS
-- Visualización de datos: Matplotlib y Seaborn
+- Visualización de datos: Matplotlib, Seaborn y Plotly
 - Estadística y análisis de datos: SciPy, PhiK, Statsmodels
 - Preprocesamiento y Transformación de Datos: StandardScaler, PowerTransformer y Train-Test Split
 - Machine Learning: Scikit-Learn, Linear Regression, Random Forest Regressor, Gradient Boosting Regressor, XGBoost Regressor y Support Vector Regressor

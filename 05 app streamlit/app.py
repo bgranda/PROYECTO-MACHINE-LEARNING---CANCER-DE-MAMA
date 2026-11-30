@@ -2,6 +2,7 @@ import streamlit as st
 import numpy as np
 import pandas as pd
 import pickle
+import plotly.express as px
 from pathlib import Path
 
 BASE_DIR = Path(
@@ -82,19 +83,63 @@ elif menu == "Comparación de modelos":
 
     df = pd.read_csv(RUTA_RESULTADOS)
 
+    # Renombrar la primera columna
+    df.rename(columns={df.columns[0]: "Modelo"}, inplace=True)
+
+    st.subheader("Resultados de los modelos")
     st.dataframe(df)
 
 # Gráfico RMSE
 
     st.subheader("Comparación RMSE")
 
-    st.bar_chart(df.set_index(df.columns[0])["RMSE"])
+    fig_rmse = px.bar(
+        df,
+        x="Modelo",
+        y="RMSE",
+        color="Modelo",
+        text="RMSE",
+        title="Comparación del RMSE entre modelos"
+    )
+
+    fig_rmse.update_traces(
+        texttemplate="%{text:.2f}",
+        textposition="outside"
+    )
+
+    fig_rmse.update_layout(
+        xaxis_title="Modelo",
+        yaxis_title="RMSE",
+        showlegend=False
+    )
+
+    st.plotly_chart(fig_rmse, use_container_width=True)
 
 # Gráfico R2
 
     st.subheader("Comparación R²")
 
-    st.bar_chart(df.set_index(df.columns[0])["R2"])
+    fig_r2 = px.bar(
+        df,
+        x="Modelo",
+        y="R2",
+        color="Modelo",
+        text="R2",
+        title="Comparación del R² entre modelos"
+    )
+
+    fig_r2.update_traces(
+        texttemplate="%{text:.3f}",
+        textposition="outside"
+    )
+
+    fig_r2.update_layout(
+        xaxis_title="Modelo",
+        yaxis_title="R²",
+        showlegend=False
+    )
+
+    st.plotly_chart(fig_r2, use_container_width=True)
 
 # Página de predicción
 
