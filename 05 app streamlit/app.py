@@ -39,7 +39,7 @@ menu = st.sidebar.selectbox(
         "Inicio",
         "Comparación de modelos",
         "Predicción",
-        "conclusiones"
+        "Conclusiones"
     ]
 )
 

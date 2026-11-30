@@ -221,3 +221,103 @@ La aplicación de PCA permitió reducir la dimensionalidad del conjunto de datos
 ![Metodo Codo](<Metodo Codo.png>)
 ![Clusteres PCA KMEANS](<Clusteres PCA KMeans.png>)
 ![Supervivencia por Cluster](<Supervivencia por cluster.png>)
+
+
+# 10) APLICACIÓN WEB CON STREAMLIT
+
+## 10.1) OBJETIVO
+
+Para que el trabajo no se quedara solo en un cuaderno de código, hemos creado una pequeña aplicación web con Streamlit. La idea es que cualquier persona, sin saber programar, pueda ver cómo se comparan los modelos y probar el modelo final introduciendo los datos de una paciente.
+
+La aplicación es un complemento didáctico del proyecto. No pretende ser una herramienta clínica ni sustituir la valoración de un profesional sanitario.
+
+## 10.2) QUÉ HACE
+
+La aplicación tiene un menú lateral con cuatro pantallas:
+
+| Pantalla | Qué ofrece |
+| --- | --- |
+| Inicio | Presenta el objetivo del proyecto y el modelo elegido (XGBoost con los parámetros ajustados). |
+| Comparación de modelos | Muestra la tabla con los resultados de todos los modelos y dos gráficos de barras, uno con el error (RMSE) y otro con el R², para ver de un vistazo las diferencias. |
+| Predicción | Un formulario donde se introducen los datos de una paciente y se obtiene una estimación de los meses de supervivencia. |
+| Conclusiones | Resume el modelo elegido, sus resultados y lo que se puede y no se puede esperar de él. |
+
+En la pantalla de predicción se piden 14 datos: edad, estadio del tumor (T, N y estadio 6th), grado, extensión (A Stage), tamaño del tumor, estado de los receptores de estrógeno y progesterona, ganglios examinados y ganglios positivos, proporción de ganglios afectados, raza y estado civil. Los datos se muestran en un desplegable para poder comprobarlos y, al pulsar el botón, la aplicación devuelve los meses estimados.
+
+Para evitar errores evidentes, la aplicación avisa si el número de ganglios positivos es mayor que el de ganglios examinados, y no deja calcular la predicción hasta que se corrige.
+
+## 10.3) LIMITACIONES
+
+- **La precisión es baja.** La aplicación usa el mejor modelo que hemos conseguido, pero ese modelo se equivoca de media unos 18 meses. La cifra que devuelve hay que entenderla como una orientación muy general, nunca como un pronóstico individual.
+- **Solo conoce lo que había en los datos.** Los desplegables ofrecen únicamente las opciones que aparecen en el conjunto de datos del estudio. Por ejemplo, en la extensión del tumor solo se puede elegir entre regional y a distancia, y en los ganglios solo entre N1, N2 y N3.
+- **Edades fuera de rango.** Las pacientes del estudio tenían entre 30 y 69 años. La aplicación deja introducir edades de 20 a 100, pero fuera del rango estudiado el resultado es todavía menos fiable.
+- **Datos antiguos y de una sola fuente.** Las pacientes fueron diagnosticadas entre 2006 y 2010 y proceden de una base de datos de Estados Unidos. Los tratamientos han cambiado mucho desde entonces y los resultados podrían no ser aplicables a otras poblaciones.
+- **La proporción de ganglios se escribe a mano.** Esta cifra sale de dividir los ganglios afectados entre los examinados, pero en el formulario hay que introducirla por separado, así que es posible que no coincida con los otros dos datos.
+- **Lo que se predice no es exactamente la supervivencia.** Como explicamos en el apartado 5, en los datos se mezclan pacientes fallecidas con pacientes que seguían vivas al terminar el seguimiento. Por eso la cifra se parece más a "tiempo de seguimiento esperado" que a una supervivencia real.
+- **Funciona solo en nuestro ordenador.** El modelo y los resultados se leen desde carpetas locales, de modo que para usarla en otro equipo habría que copiar el proyecto completo o publicar la aplicación en un servidor.
+
+
+# 11) CONCLUSIONES
+
+## 11.1) LO QUE NOS PREGUNTÁBAMOS
+
+Partíamos de una pregunta sencilla: con los datos que se recogen de una paciente en el momento del diagnóstico (el tamaño del tumor, los ganglios afectados, el grado, los receptores hormonales, la edad...), ¿se puede estimar cuántos meses va a sobrevivir?
+
+La respuesta, después de probar varios caminos, es que **solo en una pequeña parte**. Con estos datos se puede intuir qué casos tienen un pronóstico algo peor, pero no se puede dar una cifra fiable para una paciente concreta.
+
+## 11.2) RESUMEN DEL PROYECTO
+
+| Etapa | Qué hicimos | Qué encontramos |
+| --- | --- | --- |
+| Datos | Revisamos 4.024 pacientes de cáncer de mama con 16 datos cada una. | Datos bastante limpios: sin valores perdidos y con un solo error tipográfico y una fila repetida. |
+| Análisis previo | Estudiamos cada dato por separado y su relación con los meses de supervivencia. | Ningún dato por sí solo explica la supervivencia. Tumores más grandes y más ganglios afectados se asocian con supervivencias algo menores, pero con mucha variación entre pacientes. |
+| Preparación | Convertimos los datos a un formato que entienden los modelos y creamos la proporción de ganglios afectados (Node Ratio). | Esta nueva medida resultó ser de las más útiles para el modelo. |
+| Modelos | Probamos cinco modelos de predicción y uno de agrupación de pacientes. | Los resultados fueron muy parecidos entre sí, desde el más sencillo hasta los más complejos. |
+| Ajuste | Afinamos los modelos y los comprobamos con pacientes que no habían visto. | Algunos modelos que parecían muy buenos dejaron de serlo al probarlos con pacientes nuevas. |
+| Modelo final | Elegimos XGBoost por ser el que mejor resultado obtuvo, aunque por muy poco. | Acierta mejor que no hacer nada, pero con un margen muy pequeño. |
+| Aplicación | Creamos una web para explorar los resultados y probar el modelo. | Sirve para entender el proyecto, no para tomar decisiones clínicas. |
+
+## 11.3) QUÉ SIGNIFICAN LOS RESULTADOS
+
+Estos son los resultados del modelo final, traducidos a lenguaje cotidiano:
+
+| Medida | Resultado | Cómo interpretarlo |
+| --- | --- | --- |
+| Error medio (MAE) | 18,4 meses | De media, la estimación se aleja un año y medio de lo que le ocurrió realmente a la paciente. La supervivencia típica de los datos es de unos 73 meses, así que el error es considerable. |
+| Error con fallos grandes (RMSE) | 22,4 meses | Cuando el modelo se equivoca mucho, lo hace por casi dos años. |
+| Error en porcentaje (MAPE) | 53,9 % | El error medio supera la mitad del valor real. |
+| Capacidad de explicar (R²) | 0,06 | El modelo explica alrededor del 6 % de las diferencias entre pacientes. El 94 % restante depende de otras cosas que no están en los datos. |
+
+Para hacernos una idea: si siempre dijéramos que todas las pacientes sobreviven la media del grupo, nos equivocaríamos casi lo mismo que con el modelo. Por eso decimos que el modelo mejora muy poco a la opción más simple posible.
+
+## 11.4) LAS LECCIONES QUE NOS LLEVAMOS
+
+**El problema está en los datos, no en el modelo.** Probamos modelos muy distintos y todos llegaron prácticamente al mismo punto. Cuando eso pasa, lo más probable es que lo que falta no sea un algoritmo mejor, sino información que hoy no tenemos. En la supervivencia de una paciente influyen muchas cosas que este conjunto de datos no recoge, como el tratamiento recibido, la respuesta a ese tratamiento, otras enfermedades, las características genéticas del tumor o el entorno de la persona.
+
+**Un resultado espectacular puede ser un espejismo.** Antes de ajustarlo, el modelo Random Forest acertaba muy bien con las pacientes con las que había aprendido (un R² de 0,85), pero con pacientes nuevas fue incluso peor que la media (R² de -0,009). Había memorizado los casos en lugar de aprender de ellos. Comprobar siempre el modelo con pacientes que no ha visto evita sacar conclusiones demasiado optimistas.
+
+**Lo que se sabe en el diagnóstico no basta.** Quitamos el dato de si la paciente estaba viva o fallecida, porque no se conoce el día del diagnóstico y habría "regalado" la respuesta al modelo. Hicimos lo correcto, pero a cambio perdimos la posibilidad de distinguir entre supervivencia real y tiempo de seguimiento.
+
+**La combinación importa más que cada dato.** Ningún dato por sí solo marcaba una gran diferencia, pero algunos, como la proporción de ganglios afectados, aportaban más información cuando se combinaban. Esto encaja con lo que se sabe de la enfermedad: el pronóstico depende de varios factores a la vez.
+
+**Hay perfiles de pacientes, aunque no sean muy nítidos.** Al agrupar pacientes con características parecidas, aparecieron varios grupos con diferencias clínicas reconocibles, pero con bastante solapamiento entre ellos. Es una forma útil de explorar los datos, aunque por sí sola no permite predecir.
+
+## 11.5) LIMITACIONES DEL ESTUDIO
+
+- Los datos son de pacientes diagnosticadas entre 2006 y 2010, en un solo registro y con dos tipos concretos de tumor.
+- No se distingue entre pacientes fallecidas y pacientes que seguían vivas al terminar el seguimiento.
+- Muchas pacientes se acumulan en el valor máximo de seguimiento, que depende del diseño del registro y no de la biología.
+- No hay datos de tratamiento, genética del tumor ni otras enfermedades.
+
+## 11.6) POSIBLES MEJORAS
+
+Si quisiéramos continuar el trabajo, lo más razonable sería centrarse en los datos antes que en los algoritmos:
+
+- Conseguir información sobre el tratamiento y la evolución de las pacientes.
+- Utilizar técnicas diseñadas para tiempos de supervivencia en los que parte de las pacientes siguen vivas (el llamado análisis de supervivencia), que tratan este problema mejor que la regresión.
+- Probar el planteamiento con datos más recientes y de otros países.
+- Plantear una pregunta más sencilla, por ejemplo, estimar si una paciente tiene un riesgo alto o bajo en lugar de predecir una cifra exacta de meses.
+
+## 11.7) CONCLUSIÓN FINAL
+
+Este proyecto no ha conseguido un modelo preciso, y creemos que es importante decirlo con claridad. Lo que sí ha demostrado es el recorrido completo de un proyecto de Machine Learning: preparar los datos con cuidado, evitar trampas como la fuga de información o el sobreajuste, comparar modelos con honestidad y reconocer cuándo el límite está en los datos y no en la técnica.
