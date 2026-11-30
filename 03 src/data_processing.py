@@ -47,11 +47,7 @@ print(f"\nNúmero de outliers: {len(outliers)}")
 print(f"Porcentaje de outliers: {100 * len(outliers) / len(y_train):.2f}%")
 
 # Evaluación normalidad: gráfica QQPlot
-stats.probplot(
-    y_train,
-    dist="norm",
-    plot=plt
-)
+stats.probplot(y_train, dist="norm", plot=plt)
 
 plt.title("QQ Plot")
 plt.show()
@@ -60,10 +56,7 @@ plt.show()
 
 from scipy.stats import shapiro
 
-sample = y_train.sample(
-    min(5000, len(y_train)),
-    random_state=42
-)
+sample = y_train.sample(min(5000, len(y_train)), random_state=42)
 
 stat, p = shapiro(sample)
 
@@ -203,7 +196,6 @@ kw
 df_train = pd.concat([X_train, y_train], axis=1)
 
 phik_matrix = df_train.phik_matrix()
-
 phik_target = (phik_matrix['Survival Months'].drop('Survival Months').sort_values(ascending=False))
 
 print(phik_target)
@@ -222,145 +214,68 @@ pares_altos = sorted(pares_altos, key=lambda x: -x[2])
 for a, b, v in pares_altos:
     print(f"{a} - {b}: {v:.2f}")
 
-# Importancia de variables numéricas: Random Forest y SelectKBest
+# Encoding
 
-X_train_num = X_train.select_dtypes(include=np.number)
+features_cat = X_train.select_dtypes(include='object').columns.tolist()
 
-rf = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
-rf.fit(X_train_num, y_train)
+df_unicos_cat = pd.DataFrame({
+    'Variable': features_cat,
+    'Valores únicos': [sorted(X_train[col].dropna().unique()) for col in features_cat],
+    'Nº únicos': [X_train[col].nunique() for col in features_cat]
+})
 
-importancias = pd.DataFrame({'Feature': X_train_num.columns, 'Score': rf.feature_importances_})
-importancias = importancias.sort_values(by='Score', ascending=False).reset_index(drop=True)
-print(importancias)
+df_unicos_cat
 
-X_train_num = X_train.select_dtypes(include=np.number)
-print("Dimensiones originales:", X_train_num.shape)
+# Categoricas Binarias
 
-sel = SelectKBest(score_func=f_regression, k=3)
-X_new = sel.fit_transform(X_train_num, y_train)
-print("Dimensiones tras selección:", X_new.shape)
-print(sel.scores_)
+binary_map = {'Positive': 1,'Negative': 0}
 
-scores_df = pd.DataFrame({'Variable': X_train_num.columns, 'Score': sel.scores_})
-scores_df = scores_df.sort_values(by='Score', ascending=False).reset_index(drop=True)
-print(scores_df)
+X_train['Estrogen Status'] = X_train['Estrogen Status'].map(binary_map)
+X_test['Estrogen Status'] = X_test['Estrogen Status'].map(binary_map)
 
-# ¿Tiene el Random Forest señal real? Validación cruzada solo con train, frente al punto de referencia
-cat_cols = X_train.select_dtypes(exclude='number').columns.to_list()
+# Categoricas ordinales
 
-preproceso = ColumnTransformer([('cat', OneHotEncoder(handle_unknown='ignore'), cat_cols)], remainder='passthrough')
+t_map = {
+    'T1': 1,
+    'T2': 2,
+    'T3': 3,
+    'T4': 4
+}
 
-    # Modelo de referencia (predice siempre la media)
-modelo_dummy = Pipeline([('prep', preproceso), ('dummy', DummyRegressor(strategy='mean'))])
+X_train['T Stage'] = X_train['T Stage'].map(t_map)
+X_test['T Stage'] = X_test['T Stage'].map(t_map)
 
-res_dummy = cross_validate(
-    modelo_dummy,
+# Categoricas nominales: Se tiene que realizar el encoding sobre X_train y X_test y luego alinearlos para que tengan las mismas columnas
+
+X_train = pd.get_dummies(
     X_train,
-    y_train,
-    cv=cv,
-    scoring={
-        "MAE": "neg_mean_absolute_error",
-        "R2": "r2"
-    }
+    columns=['Race', 'Marital Status'],
+    drop_first=True
 )
 
-mae_dummy = -res_dummy["test_MAE"].mean()
-r2_dummy = res_dummy["test_R2"].mean()
-
-# Random Forest
-modelo_rf = Pipeline([
-    ('prep', preproceso),
-    ('rf', RandomForestRegressor(
-        n_estimators=200,
-        min_samples_leaf=10,
-        random_state=42,
-        n_jobs=-1
-    )),
-])
-
-res_rf = cross_validate(
-    modelo_rf,
-    X_train,
-    y_train,
-    cv=cv,
-    scoring={
-        "MAE": "neg_mean_absolute_error",
-        "R2": "r2"
-    }
+X_test = pd.get_dummies(
+    X_test,
+    columns=['Race', 'Marital Status'],
+    drop_first=True
 )
 
-mae_rf = -res_rf["test_MAE"].mean()
-r2_rf = res_rf["test_R2"].mean()
-
-print(f"Referencia (responder la media): MAE = {mae_dummy:.2f} meses | R² = {r2_dummy:.3f}")
-print(f"Random Forest con todas las variables: MAE = {mae_rf:.2f} meses | R² = {r2_rf:.3f}")
-
-# Importancia de todas las variables: Random Forest clásico y permutación
-    # Codificación de variables categóricas
-X_train_dummies = pd.get_dummies(X_train, drop_first=False)
-
-    # Entrenamiento
-rf = RandomForestRegressor(n_estimators=100, random_state=42, n_jobs=-1)
-
-rf.fit(X_train_dummies, y_train)
-
-    # Importancias
-importancias = pd.DataFrame({'Variable': X_train_dummies.columns, 'Importancia': rf.feature_importances_})
-
-importancias = importancias.sort_values(by='Importancia', ascending=False)
-
-    # Agrupamos por las categorías originales
-
-resultados = []
-
-for var in X_train.columns:
-
-    columnas = [
-        col for col in X_train_dummies.columns
-        if col == var or col.startswith(var + "_")
-    ]
-
-    importancia = importancias.loc[
-        importancias['Variable'].isin(columnas),
-        'Importancia'
-    ].sum()
-
-    resultados.append([var, importancia])
-
-resultado_final = pd.DataFrame(
-    resultados,
-    columns=["Variable", "Importancia"]
+X_train, X_test = X_train.align(
+    X_test,
+    join='left',
+    axis=1,
+    fill_value=0
 )
 
-resultado_final = resultado_final.sort_values(
-    by="Importancia",
-    ascending=False
-)
+# Comprobar importancia variables
 
-print(resultado_final)
+rf = RandomForestRegressor(n_estimators=500, random_state=42, n_jobs=-1)
 
-# Importancia por permutación: se baraja cada variable y se mira cuánto empeora la predicción.
-    # Se mide en un trozo de train que el modelo no ha visto (el test no se toca).
+X_train_sin_ratio = X_train.copy()
+rf.fit(X_train_sin_ratio, y_train)
 
-from sklearn.inspection import permutation_importance
+imp_sin = pd.DataFrame({
+    'Variable': X_train_sin_ratio.columns,
+    'Importancia': rf.feature_importances_
+})
 
-X_tr, X_val, y_tr, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=42)
-
-modelo_rf.fit(X_tr, y_tr)
-
-perm = permutation_importance(modelo_rf, X_val, y_val, n_repeats=10, random_state=42, scoring='r2', n_jobs=-1)
-
-imp_perm = pd.DataFrame({
-    'Variable': X_val.columns,
-    'Caída de R²': perm.importances_mean,
-    'Desviación': perm.importances_std,
-}).sort_values('Caída de R²', ascending=False).reset_index(drop=True)
-
-imp_perm.round(4)
-
-# Comparación de los dos métodos (posición en cada ranking)
-comparacion = pd.DataFrame({
-    'Puesto Random Forest clásico': resultado_final.set_index('Variable')['Importancia'].rank(ascending=False).astype(int),
-    'Puesto permutación': imp_perm.set_index('Variable')['Caída de R²'].rank(ascending=False).astype(int),
-}).sort_values('Puesto permutación')
-comparacion
+imp_sin
