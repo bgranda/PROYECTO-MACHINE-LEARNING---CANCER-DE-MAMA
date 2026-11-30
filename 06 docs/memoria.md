@@ -1,4 +1,4 @@
-![Mes de concienciación sobre el cáncer de mama](Cancer_Mama.jpg)
+![Mes de concienciación sobre el cáncer de mama](imagenes/Cancer_Mama.jpg)
 
 # 1) INTRODUCCIÓN
 
@@ -114,40 +114,40 @@ El análisis exploratorio de los datos sólo se realizará sobre los datos de En
 
 El análisis de la variable objetivo, `Survival Months`, muestra que la mayoría de las pacientes presenta tiempos de supervivencia relativamente elevados, situándose la mitad de los casos entre 56 y 89 meses, con una supervivencia típica cercana a los 73 meses. Aunque existe cierta variabilidad entre pacientes, la dispersión observada puede considerarse moderada.
 
-![Histograma](<Histograma Survival Months.png>)
-![Outliers](<Outliers Survival Months.png>)
+![Histograma](imagenes/Histograma Survival Months.png)
+![Outliers](imagenes/Outliers Survival Months.png)
 
 La distribución de la variable no sigue una distribución normal y presenta una ligera concentración de casos en valores de supervivencia medios y altos, junto con un pequeño grupo de pacientes con supervivencias considerablemente más bajas. Asimismo, se identificaron algunos valores extremos correspondientes a supervivencias muy cortas; sin embargo, dado que resultan clínicamente plausibles y no parecen deberse a errores de registro, se decidió conservarlos para el análisis.
 
-![QQ Plot](<QQ Plot Survival Months.png>)
+![QQ Plot](imagenes/QQ Plot Survival Months.png)
 
 También se observó una acumulación de pacientes en el valor máximo registrado de supervivencia, lo que probablemente está relacionado con el periodo de seguimiento establecido en el estudio y no con un límite biológico real.
 
 Finalmente, se evaluaron distintas transformaciones sobre la variable objetivo con el fin de mejorar su distribución. No obstante, los resultados obtenidos mostraron que las mejoras eran escasas o incluso contraproducentes, por lo que se optó por mantener la variable en su escala original. Esta decisión permite conservar una interpretación directa de los resultados en meses de supervivencia, facilitando la comprensión y aplicación práctica del modelo.
 
-![Transformaciones descartadas](<Transformaciones Survival Months.png>)
+![Transformaciones descartadas](imagenes/Transformaciones Survival Months.png)
 
 ## 6.2) ANÁLISIS EXPLORATORIO DE LAS VARIABLES PREDICTORAS
 
 El análisis de las variables predictoras muestra que las pacientes incluidas en el estudio tienen edades comprendidas entre los 30 y los 69 años. Asimismo, se identificaron algunos valores extremos en variables como el tamaño tumoral o el número de ganglios afectados. No obstante, estos casos representan situaciones clínicas reales asociadas a pacientes con mayor gravedad, por lo que decidimos conservarlos en el conjunto de datos.
 
-![Histograma Variables Categóricas](<Histograma Variables Categoricas.png>)
-![Distribuciones Variables Numéricas](<Distribuciones Variables Numericas.png>)
-![Boxplot Variables Numericas](<Boxplots Variables Numéricas.png>)
+![Histograma Variables Categóricas](imagenes/Histograma Variables Categoricas.png)
+![Distribuciones Variables Numéricas](imagenes/Distribuciones Variables Numericas.png)
+![Boxplot Variables Numericas](imagenes/Boxplots Variables Numéricas.png)
 
 En general, observamos que ninguna variable individual presenta una relación fuerte con los meses de supervivencia. Aunque existe una ligera tendencia a que las pacientes con tumores de mayor tamaño o con un mayor número de ganglios afectados presenten supervivencias más bajas, estas diferencias son pequeñas y muestran una gran variabilidad entre pacientes.
 
-![Scaterplot Variables Numericas - Objetivo](<Scaterplot Variables Numericas vs Variable Objetivo.png>)
-![Matriz Correlacion Variables Numericas - Objetivo](<Heatmap Variables Numericas vs Variable Objetivo.png>)
+![Scaterplot Variables Numericas - Objetivo](imagenes/Scaterplot Variables Numericas vs Variable Objetivo.png)
+![Matriz Correlacion Variables Numericas - Objetivo](imagenes/Heatmap Variables Numericas vs Variable Objetivo.png)
 
 Del mismo modo, variables clínicas relevantes como el estadio del cáncer, el grado tumoral o el estado de los receptores hormonales muestran cierta relación con la supervivencia, pero su capacidad explicativa de forma individual es limitada. Esto indica que ninguna característica, por sí sola, permite predecir con precisión cuánto tiempo sobrevivirá una paciente.
 
-![Boxplots Variables Categoricas - Objetivo](<Boxplots Variables Categoricas vs Variable Objetivo.png>)
-![Heatmap Asociacion Phik - Objetivo](<Heatmap Asociacion Phik Survival Months.png>)
+![Boxplots Variables Categoricas - Objetivo](imagenes/Boxplots Variables Categoricas vs Variable Objetivo.png)
+![Heatmap Asociacion Phik - Objetivo](imagenes/Heatmap Asociacion Phik Survival Months.png)
 
 También comprobamos que algunas variables proporcionan información muy similar entre sí, especialmente aquellas relacionadas con la clasificación y el estadiaje del tumor. En particular, las variables `Grade` y `Differentiate` resultaron equivalentes, por lo que decidimos eliminar `Differentiate` y conservar `Grade`, al ser más sencilla de utilizar e interpretar.
 
-![Matriz Asociacion Phik](<Matriz Asociacion Phik.png>)
+![Matriz Asociacion Phik](imagenes/Matriz Asociacion Phik.png)
 
 En conjunto, los resultados sugieren que la supervivencia de las pacientes depende de la combinación de múltiples factores y no de una única característica clínica. Por ello, será necesario emplear modelos que analicen simultáneamente distintas variables para capturar mejor los patrones presentes en los datos y mejorar la capacidad predictiva del modelo.
 
@@ -217,10 +217,10 @@ Los resultados muestran que la limitación principal no parece encontrarse en el
 
 La aplicación de PCA permitió reducir la dimensionalidad del conjunto de datos conservando la mayor parte de la información original. Posteriormente, el algoritmo K-Means identificó varios grupos de pacientes con características similares. La visualización de los clústeres mostró una separación moderada entre grupos, mientras que el análisis descriptivo permitió identificar diferencias en variables clínicas y tumorales relevantes. Este análisis complementa los modelos supervisados al proporcionar una visión exploratoria de la estructura interna de los datos y de los posibles perfiles de pacientes.
 
-![Varianza PCA](<Varianza PCA.png>)
-![Metodo Codo](<Metodo Codo.png>)
-![Clusteres PCA KMEANS](<Clusteres PCA KMeans.png>)
-![Supervivencia por Cluster](<Supervivencia por cluster.png>)
+![Varianza PCA](imagenes/Varianza PCA.png)
+![Metodo Codo](imagenes/Metodo Codo.png)
+![Clusteres PCA KMEANS](imagenes/Clusteres PCA KMeans.png)
+![Supervivencia por Cluster](imagenes/Supervivencia por cluster.png)
 
 
 # 10) APLICACIÓN WEB CON STREAMLIT

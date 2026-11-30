@@ -141,6 +141,7 @@ Fue seleccionado como modelo final por obtener los mejores valores globales tras
 
 Métricas finales
 | Métrica	| Resultado |
+| ---   | ---   |
 | MAE	| 18.40 meses   |
 | RMSE	| 22.42 meses   |
 | MAPE	| 53.92 %   |
