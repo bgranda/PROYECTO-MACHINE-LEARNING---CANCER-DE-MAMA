@@ -16,15 +16,15 @@ Five prediction methods, from a plain straight-line model to more elaborate ones
 
 A typical patient in the data has about 73 months of follow-up. Our best model, XGBoost, misses by roughly 18 months on average and explains only about 6% of the differences between patients. The charts below are redrawn from the same comparison table the app shows.
 
-![Average error of each model](images/rmse_models.png)
+![Average error of each model](imagenes/rmse_models.png)
 
-![Share of patient differences explained by each model](images/r2_models.png)
+![Share of patient differences explained by each model](imagenes/r2_models.png)
 
 Look at how similar the bars are. The plain straight-line model scores 0.060, exactly where the fancy tuned XGBoost ends up, so a cleverer algorithm is not what is missing. We picked XGBoost as the final model because it came out marginally ahead among the tuned ones, but in practice it is a tie. The only bar that dips below zero is the first random forest, which brings us to the next point.
 
 There was also a lesson in humility. Our first random forest scored very well on the patients it had learned from, and then did slightly worse than just guessing the average on new ones. It had memorised the cases instead of learning from them. Once we held it back, it dropped to the same 6% as everyone else, which is a much more honest number.
 
-![Overfitting example](images/overfitting.png)
+![Overfitting example](imagenes/overfitting.png)
 
 ## So what is going on?
 
