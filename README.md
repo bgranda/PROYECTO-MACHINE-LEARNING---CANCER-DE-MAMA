@@ -4,12 +4,9 @@
 
 ## Predicción de supervivencia en cáncer de mama mediante técnicas de Machine Learning
 
----
-
 👩‍💻 Autor
 Beatriz Granda Arroyo
 
----
 
 📖 Descripción del proyecto
 
@@ -26,15 +23,14 @@ Para ello se desarrolló un flujo completo de Machine Learning que incluye:
 
 El objetivo no fue únicamente construir un modelo predictivo, sino evaluar de forma rigurosa hasta qué punto los datos clínicos disponibles contienen información suficiente para estimar la supervivencia de una paciente.
 
----
 
 🎯 Objetivos
 
-## Objetivo principal
+Objetivo principal
 
 Predecir la variable Survival Months a partir de información clínica obtenida durante el diagnóstico.
 
-## Objetivos específicos
+Objetivos específicos
 
 - Analizar la relación entre variables clínicas y supervivencia.
 - Identificar variables con mayor capacidad predictiva.
@@ -43,11 +39,10 @@ Predecir la variable Survival Months a partir de información clínica obtenida 
 - Implementar una aplicación web para la interacción con el modelo.
 - Evaluar las limitaciones reales de los datos disponibles.
 
----
 
 📊 Dataset
 
-## Fuente de datos
+Fuente de datos
 
 Dataset obtenido de Kaggle del siguiente autor: Reihaneh Namdari.
 Datos procedentes del programa SEER (Surveillance, Epidemiology and End Results Program) del National Cancer Institute.
@@ -61,7 +56,6 @@ Variable objetivo:
 Survival Months
 Tiempo de supervivencia registrado para cada paciente.
 
----
 
 🔬 Variables utilizadas
 
@@ -86,7 +80,6 @@ Node Ratio
 Node Ratio = Regional Node Positive / Regional Node Examined
 Esta variable resultó ser una de las más importantes para el modelo final.
 
----
 
 ⚙️ Metodología
 
@@ -127,7 +120,6 @@ Modelos evaluados:
 - K-Means
 Con el objetivo de identificar perfiles de pacientes con características similares.
 
----
 
 📈 Resultados
 
@@ -141,38 +133,37 @@ Comparativa de modelos
 | XGBoost	| 0.060 |
 | SVR	| 0.037 |
 
----
 
 Modelo seleccionado
+
 XGBoost Regressor
 Fue seleccionado como modelo final por obtener los mejores valores globales tras la optimización de hiperparámetros. 【1-016fe4】
 
 Métricas finales
-Métrica	Resultado
-MAE	18.40 meses
-RMSE	22.42 meses
-MAPE	53.92 %
-R²	0.060
+| Métrica	| Resultado |
+| MAE	| 18.40 meses   |
+| RMSE	| 22.42 meses   |
+| MAPE	| 53.92 %   |
+| R²	| 0.060 |
 
----
 
 💡 Principales hallazgos
-Variables más importantes
-Node Ratio
-Tumor Size
-Regional Node Positive
-Age
 
----
+Variables más importantes:
+- Node Ratio
+- Tumor Size
+- Regional Node Positive
+- Age
+
 
 Conclusión principal
+
 El principal hallazgo del proyecto es que:
 
 El límite está en los datos y no en los algoritmos.
 
 Tras comparar modelos lineales y no lineales, todos convergieron hacia resultados muy similares, indicando que la información disponible en el momento del diagnóstico resulta insuficiente para predecir con precisión la supervivencia de una paciente.
 
----
 
 🚀 Aplicación Streamlit
 
@@ -185,7 +176,6 @@ Se desarrolló una aplicación web para:
 
 La aplicación tiene un carácter educativo y demostrativo, y no debe utilizarse para la toma de decisiones clínicas. 
 
----
 
 🔮 Futuras mejoras
 
@@ -195,7 +185,6 @@ La aplicación tiene un carácter educativo y demostrativo, y no debe utilizarse
 - Evaluar bases de datos más recientes.
 - Reformular el problema como clasificación de riesgo.
 
----
 
 🛠️ Tecnologías
 
